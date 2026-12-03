@@ -9,7 +9,7 @@
 #   mean, sd, cv, runs needed for 10 % accuracy at 95 % confidence. Reliability: outcomes and API errors.
 # Interface vs API: api_wait_ms = time with at least one API call open; interface = the rest.
 # API calls by type (calls_by_type: endpoint and filter names from the URL, by timing.js): median per case and measure.
-# Optional inference: bootstrap 95 % CI of each median; Kruskal-Wallis by time slot, weekday and session,
+# Optional inference: bootstrap 95 % CI of each median; Kruskal-Wallis by weekday and session,
 #   Holm-adjusted (Papadopoulos et al., 2021). Chart lines at 1 s and 10 s: Nielsen (1993).
 
 suppressPackageStartupMessages({
@@ -135,12 +135,11 @@ if (nrow(run_calls)) {
   write_csv(calls_by_type, file.path(out_dir, "calls_by_type_summary.csv"))
 }
 
-# Kruskal-Wallis tests per case and measure: do the times differ by time slot (morning < 12, afternoon 12-18,
-# evening >= 18), weekday or session? Significant = p_holm < 0.05. Run only with 2+ groups of 3+ runs each.
+# Kruskal-Wallis tests per case and measure: do the times differ by weekday or session?
+# Significant = p_holm < 0.05. Run only with 2+ groups of 3+ runs each.
 factors <- ok |>
-  mutate(time_slot = cut(hour, c(-Inf, 11, 17, Inf), labels = c("morning", "afternoon", "evening")),
-         session = session_id)
-kruskal <- bind_rows(lapply(c("time_slot", "weekday", "session"), function(f) {
+  mutate(session = session_id)
+kruskal <- bind_rows(lapply(c("weekday", "session"), function(f) {
   factors |>
     mutate(group = as.character(.data[[f]])) |>
     group_by(commit, case_group, case_id, measure, from_click) |>

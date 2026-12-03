@@ -284,25 +284,18 @@ function _skgifFilterCounts() {
 document.addEventListener('click', () => setTimeout(_skgifFilterCounts, 0));
 
 // Filter set from a chart (year bar, venue bar): its menu, and on phones the "Filters (N)" button, glows for two
-// seconds once the page has scrolled down to the list, so that it is clear what changed. Afterwards the active menu
-// keeps only its purple border (skgif-dd-set).
+// seconds, so that it is clear what changed (the page does not scroll). Afterwards the active menu keeps only its
+// purple border (skgif-dd-set).
 function _skgifFlashFilter(menus, box) {
   const toggle = box?.closest('.skgif-toolbar-row')?.querySelector(':scope > .skgif-filter-toggle');
   const targets = [...menus, toggle].filter(Boolean);
-  targets.forEach(el => el.classList.remove('skgif-flash'));
-  let started = false;
-  const start = () => {
-    if (started) return;
-    started = true;
-    targets.forEach(el => {
-      void el.offsetWidth; // restarts the animation
-      el.classList.add('skgif-flash');
-    });
-    // removed after the 2 s animation also where it did not run (hidden: closed phone panel, desktop "Filters" button)
-    setTimeout(() => targets.forEach(el => el.classList.remove('skgif-flash')), 2100);
-  };
-  document.addEventListener('scrollend', start, { once: true });
-  setTimeout(start, 900); // no scroll needed, or browsers without the scrollend event
+  targets.forEach(el => {
+    el.classList.remove('skgif-flash');
+    void el.offsetWidth; // restarts the animation
+    el.classList.add('skgif-flash');
+  });
+  // removed after the 2 s animation also where it did not run (hidden: closed phone panel, desktop "Filters" button)
+  setTimeout(() => targets.forEach(el => el.classList.remove('skgif-flash')), 2100);
 }
 
 // --- Charts ---

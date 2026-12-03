@@ -36,11 +36,10 @@ function api_product_record_skgif(...args) {
     const cits = _brList('cits', citsSource, citsPage, cardOf('cits'));
     const filters = tools('cits', cits, citsSource);
     _skgifListChart(cits, { boxId: 'br-cits-chart', noun: 'citation', owner: 'research product', label: '# Citations',
-      autoLoad: SKGIF_PRODUCT_AUTO_LOAD, buttonText: 'Load all citations',
-      buttonNote: 'Load them all to see the chart and to sort and filter the list.', // below the threshold all citations are downloaded, above it the button is needed
-      onYear: year => { // click on a year: the citations of that year
+      autoLoad: SKGIF_PRODUCT_AUTO_LOAD, // below the threshold all citations are downloaded, above it the button is needed
+      onYear: year => { // click on a year: filters the citations of that year, the page does not move
         document.querySelector('[data-br-tab="cits"]')?.click();
-        if (filters.select('year', year)) document.getElementById('br-lists')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        filters.select('year', year);
       } });
     filters.onYears((from, to, pending) => _skgifChartYears('br-cits-chart', from, to, filters.clearYears, pending));
     if (!cits.failed && cits.total && cits.total <= SKGIF_PRODUCT_AUTO_LOAD) return new Promise(done => cits.onLoaded(done));

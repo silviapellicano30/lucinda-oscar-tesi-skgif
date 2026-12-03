@@ -22,8 +22,8 @@
   const embedded = window.parent !== window; // page opened by measurements.html
   const now = () => performance.now(); // ms since the page was opened
   const sec = ms => Math.round(ms / 100) / 10;
-  const apiBase = typeof SKGIF_API === 'string' ? SKGIF_API : 'https://api.opencitations.net/skg-if/';
-  const indexBase = typeof OC_INDEX_API === 'string' ? OC_INDEX_API : 'https://api.opencitations.net/index/';
+  const apiBase = typeof SKGIF_API === 'string' ? SKGIF_API : 'https://api-stg.opencitations.net/skg-if/';
+  const indexBase = typeof OC_INDEX_API === 'string' ? OC_INDEX_API : 'https://api-stg.opencitations.net/index/';
   // Counters since the page was opened. http_404 is not an error: it means "no results" (SKG-IF standard).
   // truncated_responses = answers with status 200 whose JSON is incomplete (the server cut the response).
   const stats = { skgif_calls: 0, index_calls: 0, http_404: 0, http_429: 0, http_other_errors: 0, network_errors: 0, truncated_responses: 0,

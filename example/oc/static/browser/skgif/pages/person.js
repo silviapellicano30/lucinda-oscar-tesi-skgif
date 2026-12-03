@@ -244,7 +244,7 @@ function _loadPersonProducts(source, firstPage, personOmid) {
     const missing = inOrder.length - all.length;
     const missingNote = missing ? ` (${_skgifNum(missing)} could not be loaded)` : '';
     _skgifYearChart(chart, all.map(_skgifProductRawDate), '# Publications', 'No publications found.', 200, year => {
-      if (filters.select('year', year)) document.getElementById('ra-pubs')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); // click on a year: the publications of that year
+      filters.select('year', year); // click on a year: filters the publications of that year, the page does not move
     });
     if (missing) chart.insertAdjacentHTML('beforeend', `<div class="mt-2">${_skgifPlural(missing, 'publication')} could not be loaded.</div>`);
     const plural = n => _skgifPlural(n, 'publication');
@@ -280,9 +280,7 @@ function _loadPersonProducts(source, firstPage, personOmid) {
       showStatus();
     };
     filters.fill(all); // Role only if the person is author of some publications and editor of others
-    _raTopVenues(all, name => { // click on a venue = Venue filter
-      if (filters.select('venue', name)) document.getElementById('ra-pubs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    _raTopVenues(all, name => filters.select('venue', name)); // click on a venue = Venue filter, the page does not move
     _onPersonSearch = value => {
       term = value;
       filters.setMatch(term ? w => _skgifTitleHas(w, term) : null);

@@ -232,7 +232,7 @@ function _skgifPagedList({ prefix, source, first, emptyMessage, noun, statusText
 
 // Per-year chart of a list: automatic up to autoLoad, above it with a button; onYear = click on a bar.
 function _skgifListChart(list, { boxId, noun, owner, label, autoLoad = SKGIF_CHART_AUTO_LOAD,
-  after = Promise.resolve(), buttonText = 'Load chart', buttonNote = '', onYear }) {
+  after = Promise.resolve(), buttonText = 'See the chart', onYear }) {
   const box = document.getElementById(boxId);
   if (!box) return;
   if (list.failed) return void (box.innerHTML = '<em>Chart not available.</em>');
@@ -242,9 +242,9 @@ function _skgifListChart(list, { boxId, noun, owner, label, autoLoad = SKGIF_CHA
   const draw = () => {
     if (drawing) return;
     drawing = true;
-    box.innerHTML = `<div class="mb-2">Loading ${noun}s…</div>`;
+    box.innerHTML = '<div class="mb-2">Preparing the chart…</div>';
     list.onProgress((loaded, total) => {
-      box.innerHTML = _skgifProgressHtml(`Loading ${noun}s${SKGIF_LOADING_DOTS} ${_skgifNum(loaded)}/${_skgifNum(total)}`, loaded / total);
+      box.innerHTML = _skgifProgressHtml(`Preparing the chart${SKGIF_LOADING_DOTS} ${_skgifNum(loaded)}/${_skgifNum(total)} ${noun}s`, loaded / total);
     });
     list.loadAll().then(() => {
       _skgifYearChart(box, list.items().map(_skgifProductRawDate), label, `No ${noun}s found.`, 200, onYear);
@@ -253,7 +253,7 @@ function _skgifListChart(list, { boxId, noun, owner, label, autoLoad = SKGIF_CHA
     });
   };
   if (list.total <= autoLoad) return void after.then(draw);
-  box.innerHTML = `<p class="mb-3">This ${owner} has ${_skgifNum(list.total)} ${noun}s.${buttonNote ? ' ' + buttonNote : ''}</p>
+  box.innerHTML = `<p class="mb-3">This ${owner} has ${_skgifNum(list.total)} ${noun}s.</p>
     <button type="button" class="btn btn-sm br-load-chart">${buttonText}</button>`;
   box.querySelector('button').addEventListener('click', draw);
   list.onProgress(draw); // follows a download started by another button
@@ -283,21 +283,28 @@ function _skgifTogglePerPage(prefix, count) {
   if (box?.querySelector('.skgif-dd')) box.classList.toggle('d-none', count <= SKGIF_DEFAULT_PAGE_SIZE);
 }
 
-// Tools of a list: filters, Sort by, Show, Search in titles, "Load all" (filters and Sort by once the list is complete).
+// Tools of a list: filters, Sort by, Show, Search in titles (filters, Sort by and Export once the list is complete).
+// Above autoLoad the tools are shown greyed out (skgif-locked): a click on them downloads the whole list.
 // search = { scrollId, renderCard } of the lists built by "Search in titles".
 function _skgifListTools({ prefix, list, source, autoLoad, noun, search }) {
   const tools = document.getElementById(`${prefix}-tools`);
-  const load = document.getElementById(`${prefix}-load`);
   const bar = document.getElementById(`${prefix}-progress`);
   const loadable = !list.failed && list.total >= 1;
   const state = { started: list.total <= autoLoad, loaded: false, searching: false, arrived: 0 }; // download started
+  const lockedText = `Filters, sorting and export need all ${_skgifNum(list.total)} ${noun}s: click one to load them.`;
   const update = () => {
     const loading = loadable && state.started && !state.loaded && !state.searching;
-    tools?.classList.toggle('d-none', !loadable || !state.started || state.searching);
-    load?.classList.toggle('d-none', !loadable || state.started || state.searching);
+    const locked = loadable && !state.started && !state.searching;
+    tools?.classList.toggle('d-none', !loadable || state.searching);
+    tools?.classList.toggle('skgif-locked', locked);
+    if (locked) {
+      tools?.setAttribute('tabindex', '0');
+      tools?.setAttribute('role', 'button');
+      tools?.setAttribute('aria-label', lockedText);
+    } else ['tabindex', 'role', 'aria-label'].forEach(name => tools?.removeAttribute(name));
     bar?.classList.toggle('d-none', !loading);
-    const text = state.searching ? '' : loading ? `Loading ${noun}s… ${_skgifNum(state.arrived)}/${_skgifNum(list.total)}`
-      : loadable && !state.started ? 'Load them all to filter and sort the list.' : '';
+    const text = state.searching ? '' : loading ? `Preparing filters, sorting and export… ${_skgifNum(state.arrived)}/${_skgifNum(list.total)} ${noun}s`
+      : locked ? lockedText : '';
     // empty list = "No … found." in the filter row, as tall as the filters of the other tab (no height jump)
     const empty = !list.failed && list.total === 0;
     _skgifSetNote(`${prefix}-note`, empty ? `No ${noun}s found.` : text, loading && !!text);
@@ -315,7 +322,13 @@ function _skgifListTools({ prefix, list, source, autoLoad, noun, search }) {
     update();
     bar?.querySelector('.progress-bar')?.style.setProperty('width', `${Math.round(loaded / total * 100)}%`);
   });
-  load?.addEventListener('click', () => list.loadAll());
+  // greyed-out tools: a click (or Enter/Space) starts the download (same progress bar as the chart button)
+  tools?.addEventListener('click', () => { if (tools.classList.contains('skgif-locked')) list.loadAll(); });
+  tools?.addEventListener('keydown', e => {
+    if (e.target !== tools || !tools.classList.contains('skgif-locked') || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    list.loadAll();
+  });
   update();
   if (loadable) list.onLoaded(() => {
     state.loaded = true;

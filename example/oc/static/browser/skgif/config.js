@@ -2,12 +2,12 @@
 // Everything that depends on the SKG-IF endpoint: base URLs, identifier format, filter names.
 // To use another SKG-IF endpoint, change this file only; the .hf templates read the same values through the placeholders below.
 
-const SKGIF_API = "https://api.opencitations.net/skg-if/v1"; // base URL of every SKG-IF call
+const SKGIF_API = "https://api-stg.opencitations.net/skg-if/v1"; // base URL of every SKG-IF call
 
 // Prefix of local identifiers (local_identifier); browser.html?value= carries only the rest (br/..., ra/...).
 const SKGIF_ID_BASE = "https://w3id.org/oc/meta/";
 
-// Endpoint filters (cf.* are OpenCitations extensions, not part of the SKG-IF standard).
+// Endpoint filters (cf.* are the convenience filters of the SKG-IF API specification; an endpoint may not implement all of them).
 const SKGIF_FILTER = {
   cites: 'cf.cites', // products that cite an OMID (= citations)
   citedBy: 'cf.cited_by', // products cited by an OMID (= references)
@@ -19,7 +19,7 @@ const SKGIF_FILTER = {
 };
 
 // OpenCitations-only services, outside SKG-IF: citation record charts and citation URIs.
-const OC_INDEX_API = "https://api.opencitations.net/index/v2";
+const OC_INDEX_API = "https://api-stg.opencitations.net/index/v2";
 const OC_CI_BASE = "https://w3id.org/oc/index/ci/";
 
 // Full identifier from the short one ("br/0612..." -> "https://w3id.org/oc/meta/br/0612...").

@@ -35,11 +35,8 @@ function api_org_record_skgif(...args) {
       search: { scrollId: 'org-pubs', renderCard: _orgCard }
     });
     _skgifListChart(allPublications, { boxId: 'org-chart', noun: 'publication', owner: 'organisation', label: '# Publications',
-      buttonText: 'Load all publications',
-      buttonNote: 'Load them all to see the chart and to sort and filter the list.',
-      onYear: year => { // click on a year: the publications of that year
-        if (filters.select('year', year)) document.getElementById('org-pubs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } });
+      onYear: year => filters.select('year', year) // click on a year: filters the publications of that year, the page does not move
+    });
     filters.onYears((from, to, pending) => _skgifChartYears('org-chart', from, to, filters.clearYears, pending));
   });
 }

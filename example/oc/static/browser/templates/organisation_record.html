@@ -43,7 +43,7 @@
 
             <!-- SKG-IF only has name and identifiers for organisations -->
             [[Lucinda:ifcond(org_meta.crossref != null, concat(_HTML_(<div class="br-field mb-4"><span class="br-label">Crossref</span><span id="org-crossref">), skgif_ids(org_meta.crossref), _HTML_(</span></div>)))]]
-            <div class="br-field mb-4"><span class="br-label">Identifiers</span><span id="org-ids">[[Lucinda:skgif_ids(org_meta.ids, org_meta.omid)]]</span></div>
+            <div class="br-field mb-4"><span class="br-label">[[Lucinda:ifcond(org_meta.crossref != null, _HTML_(Other identifiers), _HTML_(Identifiers))]]</span><span id="org-ids">[[Lucinda:skgif_ids(org_meta.ids, org_meta.omid)]]</span></div>
 
             <div class="skgif-count-seg">
               <div class="card shadow-sm ra-count-box skgif-count-link" role="button" tabindex="0" data-skgif-goto="org-pubs">
@@ -85,7 +85,6 @@
                 </form>
               </div>
               <div class="d-flex flex-wrap align-items-center gap-3 skgif-toolbar-row">
-                <button type="button" class="btn btn-sm br-load-chart d-none" id="org-pubs-load">Load all publications</button>
                 <span class="small text-muted d-none" id="org-pubs-note"></span>
                 <!-- progress bar right after "Loading… x/N" (on desktop it stays under the row, see browser.css) -->
                 <div class="progress mt-2 d-none br-chart-progress" id="org-pubs-progress" style="height: 6px;" role="progressbar" aria-label="Loading publications">

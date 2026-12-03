@@ -2497,3 +2497,17 @@ html.skgif-id-pending #__lucinda__ > .skgif-id-loading {
     display: block !important;
   }
 }
+
+/* List tools greyed out above the automatic threshold: a click anywhere on them starts the download
+   (_skgifListTools); the disabled controls let the click through to their container */
+.skgif-locked {
+  cursor: pointer;
+}
+.skgif-locked button:disabled {
+  pointer-events: none;
+}
+.skgif-locked:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
